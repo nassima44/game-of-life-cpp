@@ -1,0 +1,13 @@
+# Executables et fichiers de compilation
+main
+main-debug
+gameoflife
+*.o
+*.exe
+build/
+
+# Dossiers generes par le mode console
+*_out/
+
+# Editeur
+.vscode/
