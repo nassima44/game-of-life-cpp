@@ -1,0 +1,44 @@
+@startuml activite_code_actuel
+title Code actuel — Diagramme d'activité
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+start
+:Ouvrir une fenêtre 750 × 750 (raylib);
+:Fixer la vitesse à 12 images / seconde;
+:Créer la simulation
+(grid et tempGrid : 150 × 150 cellules);
+:Remplir grid au hasard
+(environ 20 % de cellules vivantes);
+
+while (Fenêtre fermée ?) is (non)
+  partition "Update()" {
+    repeat
+      :Compter les 8 voisines vivantes
+      (les bords se rejoignent : modulo);
+      if (Cellule vivante ?) then (oui)
+        if (2 ou 3 voisines ?) then (oui)
+          :tempGrid ← vivante;
+        else (non)
+          :tempGrid ← morte;
+        endif
+      else (non)
+        if (Exactement 3 voisines ?) then (oui)
+          :tempGrid ← vivante;
+        else (non)
+          :tempGrid ← morte;
+        endif
+      endif
+    repeat while (Reste-t-il des cellules ?) is (oui)
+    -> non;
+    :Recopier tempGrid dans grid;
+  }
+  partition "Dessin" {
+    :Effacer l'écran (fond gris foncé);
+    :Dessiner chaque cellule
+    (noir = vivante, gris clair = morte);
+  }
+endwhile (oui)
+:Fermer la fenêtre;
+stop
+@enduml

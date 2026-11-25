@@ -1,0 +1,56 @@
+@startuml sequence_code_actuel
+title Code actuel — Diagramme de séquence
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+
+participant "main()" as M
+participant "raylib" as R
+participant "simulation:Simulation" as S
+participant "grid:Grid" as G
+participant "tempGrid:Grid" as T
+
+M -> R : InitWindow(750, 750, "Game of life")
+M -> R : SetTargetFPS(12)
+create S
+M -> S : Simulation(750, 750, 5)
+create G
+S -> G : Grid(750, 750, 5)
+create T
+S -> T : Grid(750, 750, 5)
+S -> G : FillRandom()
+loop pour chaque cellule
+  G -> R : GetRandomValue(0, 4)
+end
+
+loop tant que WindowShouldClose() == false
+  M -> R : WindowShouldClose()
+  M -> S : Update()
+  loop pour chaque cellule (row, column)
+    S -> S : CountLiveNeighbours(row, column)
+    loop pour chacun des 8 décalages
+      S -> G : GetValue(voisine)
+      G --> S : 0 ou 1
+    end
+    S -> G : GetValue(row, column)
+    G --> S : cellValue
+    alt cellValue == 1 (vivante)
+      S -> T : SetValue(row, column, 1 si 2 ou 3 voisines, sinon 0)
+    else cellValue == 0 (morte)
+      S -> T : SetValue(row, column, 1 si 3 voisines, sinon 0)
+    end
+  end
+  S -> G : grid = tempGrid (recopie complète)
+
+  M -> R : BeginDrawing()
+  M -> R : ClearBackground(GREY)
+  M -> S : Draw()
+  S -> G : Draw()
+  loop pour chaque cellule
+    G -> R : DrawRectangle(x, y, 4, 4, noir ou gris)
+  end
+  M -> R : EndDrawing()
+end
+
+M -> R : CloseWindow()
+@enduml
