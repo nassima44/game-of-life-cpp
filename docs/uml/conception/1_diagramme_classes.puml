@@ -1,0 +1,169 @@
+@startuml diagramme_classes
+title Jeu de la vie — Diagramme de classes
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype polyline
+skinparam nodesep 50
+skinparam ranksep 60
+hide empty members
+
+class Application {
+  + run(argc : int, argv : char**) : int
+  - createMode(args : const std::vector<std::string>&) : std::unique_ptr<Mode>
+  - {static} outputDirFor(inputPath : const std::string&) : std::string
+  - {static} parsePositive(text : const std::string&, what : const std::string&) : int
+  - {static} printUsage(programName : const std::string&)
+}
+
+package "Métier  (aucune dépendance à SFML)" {
+  abstract class CellState {
+    + {abstract} isAlive() : bool
+  }
+  class AliveState {
+    - AliveState()
+    + isAlive() : bool
+    + {static} instance() : const AliveState&
+  }
+  class DeadState {
+    - DeadState()
+    + isAlive() : bool
+    + {static} instance() : const DeadState&
+  }
+
+  class Cell {
+    - current : const CellState*
+    - next : const CellState*
+    + Cell(alive : bool = false)
+    + isAlive() : bool
+    + setAlive(alive : bool)
+    + prepareNext(rule : const Rule&, aliveNeighbours : int)
+    + commit() : bool
+    - {static} stateFor(alive : bool) : const CellState*
+  }
+
+  abstract class Rule {
+    + {abstract} shouldBeAlive(alive : bool, aliveNeighbours : int) : bool
+  }
+  class ConwayRule {
+    + shouldBeAlive(alive : bool, aliveNeighbours : int) : bool
+  }
+
+  class Grid {
+    - rows : int
+    - cols : int
+    - cells : std::vector<Cell>
+    + Grid(rowCount : int, colCount : int)
+    + getRows() : int
+    + getCols() : int
+    + cellAt(row : int, col : int) : Cell&
+    + countAliveNeighbours(row : int, col : int) : int
+    + operator==(other : const Grid&) : bool
+    + operator!=(other : const Grid&) : bool
+    - index(row : int, col : int) : int
+  }
+
+  class Game {
+    - grid : Grid
+    - rule : std::unique_ptr<Rule>
+    - iteration : int
+    + Game(initialGrid : Grid, gameRule : std::unique_ptr<Rule>)
+    + step() : bool
+    + getGrid() : const Grid&
+    + getIteration() : int
+  }
+}
+
+package "Entrées / Sorties fichiers" {
+  class GridReader {
+    + read(path : const std::string&) : Grid
+    + read(input : std::istream&) : Grid
+  }
+  class GridWriter {
+    + write(grid : const Grid&, path : const std::string&)
+    + write(grid : const Grid&, output : std::ostream&)
+  }
+}
+
+package "Modes d'exécution (présentation)" {
+  abstract class Mode {
+    + {abstract} run(game : Game&)
+  }
+  class ConsoleMode {
+    - maxIterations : int
+    - outputDir : std::string
+    - writer : GridWriter
+    + ConsoleMode(iterations : int, directory : std::string)
+    + run(game : Game&)
+  }
+  class GraphicMode {
+    - delay : sf::Time
+    - paused : bool
+    - cellSize : int
+    - title : std::string
+    + GraphicMode(delayMs : int)
+    + run(game : Game&)
+    - handleEvents(window : sf::RenderWindow&)
+    - draw(window : sf::RenderWindow&, grid : const Grid&)
+    - updateTitle(window : sf::RenderWindow&, game : const Game&, stable : bool)
+    - {static} computeCellSize(grid : const Grid&) : int
+  }
+}
+
+package "Tests" {
+  class GameTester {
+    - passed : int
+    - failed : int
+    + checkAfter(initial : const Grid&, expected : const Grid&, iterations : int) : bool
+    + runAll() : bool
+    - {static} gridFrom(lines : const std::vector<std::string>&) : Grid
+    - report(name : const std::string&, success : bool)
+  }
+}
+
+CellState <|-- AliveState
+CellState <|-- DeadState
+Rule <|-- ConwayRule
+Mode <|-- ConsoleMode
+Mode <|-- GraphicMode
+
+Cell "*" --> "1" CellState : current
+Cell "*" --> "1" CellState : next
+Cell ..> Rule : utilise
+Grid *-- "rows × cols" Cell
+Game *-- "1" Grid
+Game *-- "1" Rule
+
+ConsoleMode *-- "1" GridWriter
+Mode ..> Game : pilote
+GridReader ..> Grid : crée
+
+Application ..> GridReader
+Application ..> Game : crée
+Application ..> Mode : choisit
+Application ..> GameTester : --test
+GameTester ..> Game
+GameTester ..> GridReader
+GameTester ..> GridWriter
+
+note right of GraphicMode
+  Seule classe qui utilise SFML :
+  la logique métier ne sait pas
+  comment elle est affichée.
+end note
+
+note bottom of Cell
+  Mise à jour en 2 phases :
+  1) prepareNext() pour toutes les cellules
+     (lit uniquement les états actuels)
+  2) commit() pour toutes les cellules
+     -> renvoie true si l'état a changé
+end note
+
+note bottom of AliveState
+  Une seule instance partagée par
+  toutes les cellules (pas de new/delete
+  à chaque itération).
+end note
+@enduml

@@ -1,0 +1,59 @@
+@startuml diagramme_sequence
+title Jeu de la vie — Diagramme de séquence (mode console)
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+
+actor Utilisateur
+participant ":Application" as App
+participant ":GridReader" as R
+participant "grid:Grid" as Gr
+participant "game:Game" as G
+participant "cell:Cell" as C
+participant ":ConwayRule" as Ru
+participant "mode:ConsoleMode" as M
+participant ":GridWriter" as W
+
+Utilisateur -> App : ./gameoflife data/glider.txt console 10
+create M
+App -> M : ConsoleMode(10, "data/glider_out")
+App -> R : read("data/glider.txt")
+create Gr
+R -> Gr : Grid(rows, cols)
+loop pour chaque valeur du fichier
+  R -> Gr : cellAt(row, col).setAlive(value == 1)
+end
+R --> App : grid
+create G
+App -> G : Game(grid, ConwayRule)
+App -> M : run(game)
+
+loop tant que i < maxIterations
+  M -> G : step()
+
+  group Phase 1 — calcul (pour chaque cellule)
+    G -> Gr : countAliveNeighbours(row, col)
+    Gr --> G : n
+    G -> C : prepareNext(rule, n)
+    C -> Ru : shouldBeAlive(isAlive(), n)
+    Ru --> C : true / false
+  end
+
+  group Phase 2 — application (pour chaque cellule)
+    G -> C : commit()
+    C --> G : changed
+  end
+
+  G --> M : changed
+  M -> G : getGrid()
+  G --> M : grid
+  M -> W : write(grid, "data/glider_out/iteration_i.txt")
+
+  break changed == false
+    M -> M : arrêt : la grille n'évolue plus
+  end
+end
+
+M --> App
+App --> Utilisateur : fichiers générés dans data/glider_out/
+@enduml

@@ -1,0 +1,51 @@
+@startuml diagramme_activite
+title Jeu de la vie — Diagramme d'activité
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+start
+:Lire les arguments de la ligne de commande;
+if (Argument --test ?) then (oui)
+  :Lancer les tests unitaires
+  et afficher le bilan;
+  stop
+else (non)
+endif
+if (Arguments valides ?) then (non)
+  :Afficher l'usage ou l'erreur;
+  stop
+else (oui)
+endif
+:Lire le fichier d'entrée;
+if (Fichier lisible et bien formé ?) then (non)
+  :Afficher un message d'erreur;
+  stop
+else (oui)
+endif
+:Créer la grille et les cellules;
+:Créer le jeu (grille + règle de Conway);
+
+if (Mode choisi ?) then (console)
+  :Créer le dossier <nom_du_fichier>_out;
+  repeat
+    :Calculer l'itération suivante
+    (phase 1 : prepareNext, phase 2 : commit);
+    :Écrire la grille dans
+    <nom>_out/iteration_i.txt;
+  repeat while (Grille modifiée ET i < n ?) is (oui)
+  -> non;
+else (gui)
+  :Ouvrir la fenêtre SFML;
+  repeat
+    :Traiter les événements
+    (fermer, vitesse Haut / Bas, pause Espace);
+    if (Délai écoulé ET pas en pause ET grille non stable ?) then (oui)
+      :Calculer l'itération suivante;
+    else (non)
+    endif
+    :Dessiner la grille;
+  repeat while (Fenêtre ouverte ?) is (oui)
+  -> non;
+endif
+stop
+@enduml
