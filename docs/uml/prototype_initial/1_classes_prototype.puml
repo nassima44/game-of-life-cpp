@@ -1,0 +1,101 @@
+@startuml prototype_classes
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName "Barlow"
+skinparam defaultFontSize 13
+skinparam defaultFontColor #1A1A1A
+skinparam ArrowColor #3A3A3A
+skinparam ArrowThickness 1
+skinparam ArrowFontName "JetBrains Mono"
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #555555
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #1A1A1A
+skinparam ClassBorderThickness 1
+skinparam ClassHeaderBackgroundColor #FFFFFF
+skinparam ClassFontName "Barlow Condensed"
+skinparam ClassFontStyle bold
+skinparam ClassFontSize 15
+skinparam ClassAttributeFontName "JetBrains Mono"
+skinparam ClassAttributeFontSize 10
+skinparam ClassStereotypeFontName "JetBrains Mono"
+skinparam ClassStereotypeFontSize 9
+skinparam ClassStereotypeFontColor #777777
+skinparam PackageBorderColor #B5B5B5
+skinparam PackageBorderThickness 1
+skinparam PackageBackgroundColor #FAFAFA
+skinparam PackageFontName "JetBrains Mono"
+skinparam PackageFontSize 10
+skinparam PackageFontColor #777777
+skinparam PackageFontStyle plain
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #B5B5B5
+skinparam NoteFontName "Barlow"
+skinparam NoteFontSize 11
+skinparam NoteFontColor #444444
+skinparam stereotypeABackgroundColor #FFFFFF
+hide circle
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 55
+hide empty members
+
+class "main.cpp" as Main <<programme>> {
+  + main() : int
+}
+
+class Simulation {
+  - grid : Grid
+  - tempGrid : Grid
+  + Simulation(width : int, height : int, cellSize : int)
+  + Draw()
+  + SetCellValue(row : int, column : int, value : int)
+  + CountLiveNeighbours(row : int, column : int) : int
+  + Update()
+}
+
+class Grid {
+  - rows : int
+  - columns : int
+  - cellSize : int
+  - cells : std::vector<std::vector<int>>
+  + Grid(width : int, height : int, cellSize : int)
+  + SetValue(row : int, column : int, value : int)
+  + GetValue(row : int, column : int) : int
+  + GetRows() : int
+  + GetColumns() : int
+  + FillRandom()
+  + Draw()
+}
+
+class raylib <<bibliothèque externe>> {
+  InitWindow(), SetTargetFPS()
+  WindowShouldClose(), CloseWindow()
+  BeginDrawing(), EndDrawing()
+  ClearBackground(), DrawRectangle()
+  GetRandomValue(), Color
+}
+
+Main ..> Simulation
+Simulation *-- "1" Grid : grid
+Simulation *-- "1" Grid : tempGrid
+Main ..> raylib
+Grid ..> raylib
+
+note right of Grid
+  Taille calculée en pixels :
+  rows = height / cellSize
+  columns = width / cellSize
+  (750 / 5 = 150 x 150 cellules)
+end note
+
+note left of Simulation
+  Update() applique les règles de Conway
+  (if/else), écrit dans tempGrid,
+  puis recopie : grid = tempGrid.
+  CountLiveNeighbours() utilise un modulo :
+  les bords se rejoignent (grille torique).
+end note
+@enduml

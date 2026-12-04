@@ -1,0 +1,162 @@
+@startuml diagramme_classes
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName "Barlow"
+skinparam defaultFontSize 13
+skinparam defaultFontColor #1A1A1A
+skinparam ArrowColor #3A3A3A
+skinparam ArrowThickness 1
+skinparam ArrowFontName "JetBrains Mono"
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #555555
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #1A1A1A
+skinparam ClassBorderThickness 1
+skinparam ClassHeaderBackgroundColor #FFFFFF
+skinparam ClassFontName "Barlow Condensed"
+skinparam ClassFontStyle bold
+skinparam ClassFontSize 19
+skinparam ClassAttributeFontName "JetBrains Mono"
+skinparam ClassAttributeFontSize 13
+skinparam ClassStereotypeFontName "JetBrains Mono"
+skinparam ClassStereotypeFontSize 11
+skinparam ClassStereotypeFontColor #777777
+skinparam PackageBorderColor #B5B5B5
+skinparam PackageBorderThickness 1
+skinparam PackageBackgroundColor #FAFAFA
+skinparam PackageFontName "JetBrains Mono"
+skinparam PackageFontSize 12
+skinparam PackageFontColor #777777
+skinparam PackageFontStyle plain
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #B5B5B5
+skinparam NoteFontName "Barlow"
+skinparam NoteFontSize 11
+skinparam NoteFontColor #444444
+skinparam stereotypeABackgroundColor #FFFFFF
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 55
+hide circle
+hide empty members
+skinparam packageStyle rectangle
+
+class "main.cpp" as Main <<programme>> {
+  + main(argc : int, argv : char**) : int
+  + PrintUsage()
+}
+
+package "MODES D'AFFICHAGE" {
+  abstract class Mode <<abstraite>> {
+    + {abstract} Run(simulation : Simulation)
+  }
+  class ConsoleMode {
+    - maxIterations : int
+    - outputFolder : string
+    - file : TextGridFile
+    + ConsoleMode(iterations : int, folder : string)
+    + Run(simulation : Simulation)
+  }
+  class GraphicMode {
+    - delayMs : int
+    + GraphicMode(delay : int)
+    + Run(simulation : Simulation)
+    - Draw(target : RenderTarget, grid : Grid)
+  }
+}
+
+package "TESTS" {
+  class UnitTests {
+    - passed : int
+    - failed : int
+    + CheckAfter(initial : Grid, expected : Grid, iterations : int) : bool
+    + RunAll() : bool
+    - MakeGrid(lines : vector<string>) : Grid
+    - LoadFromText(content : string, grid : Grid) : bool
+    - PrintGrid(grid : Grid)
+    - Report(name : string, success : bool)
+  }
+}
+
+package "FICHIERS" {
+  abstract class GridFile <<abstraite>> {
+    + {abstract} Load(filename : string, grid : Grid) : bool
+    + {abstract} Save(filename : string, grid : Grid) : bool
+  }
+  class TextGridFile {
+    + Load(filename : string, grid : Grid) : bool
+    + Save(filename : string, grid : Grid) : bool
+  }
+}
+
+package "LOGIQUE DU JEU (SANS SFML)" {
+  class Simulation {
+    - rule : Rule*
+    - grid : Grid
+    - iteration : int
+    + Simulation(gameRule : Rule*)
+    + LoadFromFile(file : GridFile, filename : string) : bool
+    + SetGrid(newGrid : Grid)
+    + Update() : bool
+    + CountLiveNeighbours(row : int, column : int) : int
+    + GetGrid() : Grid
+    + GetIteration() : int
+  }
+  abstract class Rule <<abstraite>> {
+    + {abstract} ShouldBeAlive(alive : bool, neighbours : int) : bool
+  }
+  class ConwayRule {
+    + ShouldBeAlive(alive : bool, neighbours : int) : bool
+  }
+  class Grid {
+    - rows : int
+    - columns : int
+    - cells : vector<vector<Cell>>
+    + Grid(newRows : int = 0, newColumns : int = 0)
+    + Resize(newRows : int, newColumns : int)
+    + GetRows() : int
+    + GetColumns() : int
+    + SetValue(row : int, column : int, value : int)
+    + GetValue(row : int, column : int) : int
+    + Equals(other : Grid) : bool
+  }
+  class Cell {
+    - state : CellState*
+    + Cell(alive : bool = false)
+    + IsAlive() : bool
+    + SetAlive(alive : bool)
+  }
+  abstract class CellState <<abstraite>> {
+    + {abstract} IsAlive() : bool
+  }
+  class AliveState {
+    + IsAlive() : bool
+  }
+  class DeadState {
+    + IsAlive() : bool
+  }
+}
+
+
+Main .down.> Mode
+Main .down.> UnitTests
+
+Mode <|-down- ConsoleMode
+Mode <|-down- GraphicMode
+Mode .down.> Simulation
+UnitTests .down.> Simulation
+
+Simulation *-down- "1" Grid : grid
+Simulation -right-> "1" Rule : rule
+Rule <|-down- ConwayRule
+Grid *-down- "lignes x colonnes" Cell
+Cell -down-> "1" CellState : state
+CellState <|-down- AliveState
+CellState <|-down- DeadState
+
+GridFile <|-down- TextGridFile
+ConsoleMode *-down- "1" TextGridFile
+
+@enduml

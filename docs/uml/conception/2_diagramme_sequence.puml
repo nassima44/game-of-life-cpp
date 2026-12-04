@@ -1,0 +1,118 @@
+@startuml diagramme_sequence
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName "Barlow"
+skinparam defaultFontSize 13
+skinparam defaultFontColor #1A1A1A
+skinparam ArrowColor #3A3A3A
+skinparam ArrowThickness 1
+skinparam ArrowFontName "JetBrains Mono"
+skinparam ArrowFontSize 14
+skinparam ArrowFontColor #555555
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #1A1A1A
+skinparam ClassBorderThickness 1
+skinparam ClassHeaderBackgroundColor #FFFFFF
+skinparam ClassFontName "Barlow Condensed"
+skinparam ClassFontStyle bold
+skinparam ClassFontSize 15
+skinparam ClassAttributeFontName "JetBrains Mono"
+skinparam ClassAttributeFontSize 10
+skinparam ClassStereotypeFontName "JetBrains Mono"
+skinparam ClassStereotypeFontSize 9
+skinparam ClassStereotypeFontColor #777777
+skinparam PackageBorderColor #B5B5B5
+skinparam PackageBorderThickness 1
+skinparam PackageBackgroundColor #FAFAFA
+skinparam PackageFontName "JetBrains Mono"
+skinparam PackageFontSize 10
+skinparam PackageFontColor #777777
+skinparam PackageFontStyle plain
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #B5B5B5
+skinparam NoteFontName "Barlow"
+skinparam NoteFontSize 11
+skinparam NoteFontColor #444444
+skinparam stereotypeABackgroundColor #FFFFFF
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #1A1A1A
+skinparam ParticipantFontName "Barlow Condensed"
+skinparam ParticipantFontStyle bold
+skinparam ParticipantFontSize 18
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorFontName "Barlow Condensed"
+skinparam ActorFontStyle bold
+skinparam ActorFontSize 18
+skinparam SequenceLifeLineBorderColor #9A9A9A
+skinparam SequenceGroupBorderColor #9A9A9A
+skinparam SequenceGroupBorderThickness 1
+skinparam SequenceGroupHeaderFontName "JetBrains Mono"
+skinparam SequenceGroupHeaderFontSize 13
+skinparam SequenceGroupFontName "JetBrains Mono"
+skinparam SequenceGroupFontSize 13
+skinparam SequenceGroupBackgroundColor #F2F2F2
+skinparam SequenceMessageAlignment left
+skinparam SequenceArrowThickness 1
+skinparam ArrowFontName "JetBrains Mono"
+skinparam ArrowFontSize 14
+skinparam ArrowFontColor #1A1A1A
+skinparam SequenceBoxBorderColor #B5B5B5
+hide footbox
+autonumber "<font:JetBrains Mono><b>00"
+
+actor Utilisateur as U
+participant "main()" as M
+participant "rule:ConwayRule" as Ru
+participant "simulation:Simulation" as S
+participant "file:TextGridFile" as F
+participant "grid:Grid" as G
+participant "tempGrid:Grid" as T
+participant "console:ConsoleMode" as C
+
+U -> M : ./gameoflife data/glider.txt console 10
+create Ru
+M -->> Ru : «create»
+create S
+M -->> S : «create» Simulation(&rule)
+create F
+M -->> F : «create»
+M -> S : LoadFromFile(file, "data/glider.txt")
+S -> F : Load("data/glider.txt", grid)
+F -> G : Resize(5, 10)
+loop pour chaque valeur du fichier
+  F -> G : SetValue(row, column, value)
+end
+F -->> S : true
+S -->> M : true
+create C
+M -->> C : «create» ConsoleMode(10, "data/glider_out")
+M -> C : Run(simulation)
+
+loop pour i de 1 à 10
+  C -> S : Update()
+  create T
+  S -->> T : «create» Grid(rows, columns)
+  loop pour chaque cellule
+    S -> S : CountLiveNeighbours(row, column)
+    S -> G : GetValue(...) pour les 8 voisines
+    S -> G : GetValue(row, column)
+    S -> Ru : ShouldBeAlive(alive, neighbours)
+    Ru -->> S : true / false
+    S -> T : SetValue(row, column, 0 ou 1)
+  end
+  S -> S : grid = tempGrid
+  S -->> C : changed
+  C -> S : GetGrid()
+  S -->> C : grid
+  C -> C : file.Save("data/glider_out/iteration_i.txt", grid)
+  break changed == false
+    C -> C : arrêt, la grille n'évolue plus
+  end
+end
+
+C -->> M
+M -->> U : fichiers créés dans data/glider_out/
+@enduml

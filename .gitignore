@@ -1,12 +1,16 @@
-# Executables et fichiers de compilation
+# Programme compile
 gameoflife
-build/
 *.o
-*.d
 *.exe
+
+# Compilation Visual Studio / CMake
+build/
 
 # Dossiers generes par le mode console
 *_out/
+
+# Fichier temporaire des tests
+test_temp.txt
 
 # Editeur
 .vscode/

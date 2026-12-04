@@ -1,31 +1,28 @@
-
 #include "grid.hpp"
-#include <random>
 
-Grid::Grid(int width, int height, int cellSize)
-    : rows(height / cellSize),
-      columns(width / cellSize),
-      cells(rows, std::vector<Cell>(columns))
-{}
-
-void Grid::SetValue(int row, int column, int value)
+// on part d'une grille vide, puis Resize() lui donne sa vraie taille
+Grid::Grid(int newRows, int newColumns)
+    : rows(0),
+      columns(0)
 {
-    if (row >= 0 && row < rows &&
-        column >= 0 && column < columns)
-    {
-        cells[row][column].SetAlive(value == 1);
-    }
+    Resize(newRows, newColumns);
 }
 
-int Grid::GetValue(int row, int column) const
+void Grid::Resize(int newRows, int newColumns)
 {
-    if (row >= 0 && row < rows &&
-        column >= 0 && column < columns)
-    {
-        return cells[row][column].IsAlive() ? 1 : 0;
-    }
+    // une taille nulle ou négative n'a pas de sens : on ne change rien
+    if (newRows <= 0 || newColumns <= 0)
+        return;
 
-    return 0;
+    rows = newRows;
+    columns = newColumns;
+
+    // on crée "rows" lignes de "columns" cellules.
+    // Le constructeur de Cell crée des cellules mortes par défaut.
+    cells = std::vector<std::vector<Cell>>(
+        rows,
+        std::vector<Cell>(columns)
+    );
 }
 
 int Grid::GetRows() const
@@ -38,76 +35,45 @@ int Grid::GetColumns() const
     return columns;
 }
 
-void Grid::FillRandom()
+void Grid::SetValue(int row, int column, int value)
 {
-    static std::mt19937 generator(std::random_device{}());
-    std::uniform_int_distribution<int> distribution(0, 4);
+    // on vérifie que la case existe bien avant d'y toucher
+    if (row >= 0 && row < rows &&
+        column >= 0 && column < columns)
+    {
+        // la grille ne modifie pas l'état elle-même : elle le demande à la cellule
+        cells[row][column].SetAlive(value == 1);
+    }
+}
 
+int Grid::GetValue(int row, int column) const
+{
+    if (row >= 0 && row < rows &&
+        column >= 0 && column < columns)
+    {
+        return cells[row][column].IsAlive() ? 1 : 0;
+    }
+
+    // En dehors de la grille, on renvoie 0 comme pour une cellule morte.
+    // C'est ce qui fait que les bords ne se rejoignent pas quand on compte les voisines.
+    return 0;
+}
+
+bool Grid::Equals(const Grid& other) const
+{
+    // deux grilles de tailles différentes ne peuvent pas être égales
+    if (rows != other.rows || columns != other.columns)
+        return false;
+
+    // on compare les cellules une par une, au premier écart on s'arrête
     for (int row = 0; row < rows; row++)
     {
         for (int column = 0; column < columns; column++)
         {
-            cells[row][column].SetAlive(
-                distribution(generator) == 4
-            );
+            if (GetValue(row, column) != other.GetValue(row, column))
+                return false;
         }
     }
-}
 
-
-void Grid::Draw(sf::RenderTarget& target) const
-{
-    // Dimensions de la zone de dessin
-    sf::Vector2u windowSize = target.getSize();
-
-    // Taille dynamique des cellules
-    float cellWidth =
-        static_cast<float>(windowSize.x) / columns;
-
-    float cellHeight =
-        static_cast<float>(windowSize.y) / rows;
-
-    sf::RectangleShape rectangle;
-
-    rectangle.setSize(sf::Vector2f(
-        cellWidth - 1.f,
-        cellHeight - 1.f
-    ));
-
-    for (int row = 0; row < rows; row++)
-    {
-        for (int column = 0; column < columns; column++)
-        {
-            if (cells[row][column].IsAlive())
-            {
-                rectangle.setFillColor(sf::Color::Black);
-            }
-            else
-            {
-                rectangle.setFillColor(sf::Color(200, 200, 200));
-            }
-
-            rectangle.setPosition(sf::Vector2f(
-                column * cellWidth,
-                row * cellHeight
-            ));
-
-            target.draw(rectangle);
-        }
-    }
-}
-
-
-void Grid::Resize(int newRows, int newColumns)
-{
-    if (newRows <= 0 || newColumns <= 0)
-        return;
-
-    rows = newRows;
-    columns = newColumns;
-
-    cells = std::vector<std::vector<Cell>>(
-        rows,
-        std::vector<Cell>(columns)
-    );
+    return true;
 }

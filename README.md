@@ -1,38 +1,37 @@
-# Game of Life — C++ / SFML
+# Jeu de la vie en C++ avec SFML
 
-Projet du bloc Programmation Orientée Objet — CESI Lille (A2 CPI).
-Implémentation orientée objet du jeu de la vie de Conway, en mode console et en mode graphique (SFML).
+Projet de programmation orientée objet : le jeu de la vie de John Conway, en C++, avec un mode console et un mode graphique (SFML 3).
 
-Binôme : Nassima Mokhtari, Flavio Zanetti
+Nassima Mokhtari et Flavio Zanetti
 
-## Règles
+## Le principe
 
-- Une cellule morte qui a exactement 3 voisines vivantes devient vivante.
-- Une cellule vivante qui a 2 ou 3 voisines vivantes reste vivante, sinon elle meurt.
-- Le voisinage est formé des 8 cellules adjacentes. Les bords ne se rejoignent pas.
+La grille est remplie de cellules vivantes ou mortes. À chaque itération, toutes les cellules changent en même temps en suivant deux règles :
 
-## Installation (Ubuntu / WSL)
+- une cellule morte avec exactement 3 voisines vivantes devient vivante ;
+- une cellule vivante avec 2 ou 3 voisines vivantes reste vivante, sinon elle meurt.
+
+Chaque cellule a 8 voisines. Les bords de la grille ne se rejoignent pas : une case en dehors de la grille compte comme morte.
+
+## Compiler
+
+Sous Ubuntu ou WSL :
 
 ```bash
 sudo apt install g++ make libsfml-dev
+make
 ```
 
-Le projet utilise SFML 3 (version fournie par Ubuntu 26.04).
+`make test` compile puis lance les tests, `make clean` supprime le programme compilé.
 
-## Compilation
+Sous Windows, on peut aussi compiler avec Visual Studio grâce au fichier `CMakeLists.txt`.
 
-```bash
-make          # compile le programme gameoflife
-make test     # compile puis lance les tests unitaires
-make clean    # supprime les fichiers compilés
-```
-
-## Utilisation
+## Lancer le programme
 
 ```bash
-./gameoflife <fichier> console <n>       # calcule n itérations
-./gameoflife <fichier> gui [delai_ms]    # affichage graphique (délai par défaut : 100 ms)
-./gameoflife --test                      # lance les tests unitaires
+./gameoflife <fichier> console <n>
+./gameoflife <fichier> gui [delai_ms]
+./gameoflife --test
 ```
 
 Exemples :
@@ -42,12 +41,13 @@ Exemples :
 ./gameoflife data/gosper_gun.txt gui 50
 ```
 
-- **Mode console** : chaque itération est écrite dans `<nom_du_fichier>_out/iteration_<i>.txt`, au même format que le fichier d'entrée. Le programme s'arrête plus tôt si la grille n'évolue plus.
-- **Mode graphique** : la simulation démarre au lancement. Flèche Haut = plus rapide, flèche Bas = plus lent, Espace = pause, Échap = quitter.
+En mode console, le programme calcule `n` itérations et écrit chacune dans `<nom_du_fichier>_out/iteration_<i>.txt`. Il s'arrête avant la fin si la grille ne bouge plus.
 
-## Format du fichier d'entrée
+En mode graphique, la simulation démarre tout de suite. Les flèches Haut et Bas changent la vitesse. Le délai entre deux itérations est de 100 ms si on ne le précise pas.
 
-La première ligne donne le nombre de lignes et de colonnes, puis la matrice de 0 (morte) et 1 (vivante) :
+## Format du fichier de départ
+
+La première ligne donne le nombre de lignes et de colonnes, ensuite on écrit la grille avec des 1 (vivante) et des 0 (morte). C'est l'exemple de l'énoncé :
 
 ```
 5 10
@@ -58,29 +58,33 @@ La première ligne donne le nombre de lignes et de colonnes, puis la matrice de 
 0 0 0 0 0 0 0 0 0 0
 ```
 
-Un fichier mal formé (valeur autre que 0 ou 1, valeurs manquantes ou en trop, taille invalide) est refusé avec un message d'erreur.
+Le dossier `data` contient quelques grilles d'exemple : le planeur de l'énoncé, un clignotant, un canon à planeurs, et un fichier volontairement faux (`invalide.txt`) pour voir le message d'erreur.
 
-## Architecture
+## Organisation du code
 
-| Dossier | Classes | Rôle |
-|---|---|---|
-| `src/core` | `CellState`, `AliveState`, `DeadState`, `Cell`, `Rule`, `ConwayRule`, `Grid`, `Game` | Logique métier, sans aucune dépendance à SFML |
-| `src/io` | `GridReader`, `GridWriter` | Lecture et écriture des fichiers |
-| `src/modes` | `Mode`, `ConsoleMode`, `GraphicMode` | Façons de faire tourner le jeu (seul `GraphicMode` utilise SFML) |
-| `src/app` | `Application` | Lit les arguments, crée le jeu et choisit le mode |
-| `tests` | `GameTester` | Tests unitaires |
+Tout le code est dans `src` :
 
-Choix principaux :
+| Classes | Rôle |
+|---|---|
+| `CellState`, `AliveState`, `DeadState` | État d'une cellule (vivante ou morte) |
+| `Cell`, `Grid` | Les cellules et la grille |
+| `Rule`, `ConwayRule` | Les règles d'évolution |
+| `Simulation` | Le calcul des itérations |
+| `GridFile`, `TextGridFile` | La lecture et l'écriture des fichiers |
+| `Mode`, `ConsoleMode`, `GraphicMode` | Le mode console et le mode graphique |
+| `UnitTests` | Les tests unitaires |
 
-- **États des cellules** : hiérarchie `CellState` ← `AliveState` / `DeadState` (polymorphisme). Une seule instance de chaque état est partagée par toutes les cellules.
-- **Règles** : hiérarchie `Rule` ← `ConwayRule`. Une nouvelle règle = une nouvelle classe, sans modifier le reste.
-- **Mise à jour simultanée** : en deux phases (`prepareNext()` puis `commit()`), pour que toutes les cellules changent en même temps.
-- **Découplage** : le même objet `Game` est utilisé par le mode console et par le mode graphique.
+`GraphicMode` est la seule classe qui utilise SFML. La même `Simulation` sert pour les deux modes.
 
-Les diagrammes UML (classes, séquence, activité) sont dans `docs/uml/conception/`.
+## Diagrammes
+
+- `docs/uml/conception` : diagrammes de classes, de séquence et d'activité du programme ;
+- `docs/uml/prototype_initial` : diagrammes de notre premier prototype (avec raylib), à partir duquel nous avons construit le projet.
+
+Les fichiers `.puml` peuvent être ouverts avec l'extension PlantUML de VS Code.
 
 ## Tests
 
-`./gameoflife --test` vérifie notamment : le clignotant, le bloc stable, le déplacement du planeur, la mort d'une cellule isolée, le comportement aux bords, la détection de stabilité, et la lecture / écriture des fichiers (y compris les fichiers invalides).
+`./gameoflife --test` lance 13 tests : le clignotant, le bloc, le planeur, une cellule seule, les bords, la détection d'une grille stable, la lecture de fichiers corrects et incorrects, et l'écriture puis la relecture d'une grille.
 
-La fonction `GameTester::checkAfter(initiale, attendue, n)` vérifie la grille obtenue après `n` itérations.
+La fonction `UnitTests::CheckAfter(initiale, attendue, n)` vérifie la grille obtenue après `n` itérations.

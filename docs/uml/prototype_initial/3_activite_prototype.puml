@@ -1,0 +1,100 @@
+@startuml prototype_activite
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName "Barlow"
+skinparam defaultFontSize 13
+skinparam defaultFontColor #1A1A1A
+skinparam ArrowColor #3A3A3A
+skinparam ArrowThickness 1
+skinparam ArrowFontName "JetBrains Mono"
+skinparam ArrowFontSize 10
+skinparam PartitionBorderColor #9A9A9A
+skinparam PartitionBorderThickness 1
+skinparam PartitionFontName "JetBrains Mono"
+skinparam PartitionFontSize 10
+skinparam ArrowFontColor #555555
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #1A1A1A
+skinparam ClassBorderThickness 1
+skinparam ClassHeaderBackgroundColor #FFFFFF
+skinparam ClassFontName "Barlow Condensed"
+skinparam ClassFontStyle bold
+skinparam ClassFontSize 15
+skinparam ClassAttributeFontName "JetBrains Mono"
+skinparam ClassAttributeFontSize 10
+skinparam ClassStereotypeFontName "JetBrains Mono"
+skinparam ClassStereotypeFontSize 9
+skinparam ClassStereotypeFontColor #777777
+skinparam PackageBorderColor #B5B5B5
+skinparam PackageBorderThickness 1
+skinparam PackageBackgroundColor #FAFAFA
+skinparam PackageFontName "JetBrains Mono"
+skinparam PackageFontSize 10
+skinparam PackageFontColor #777777
+skinparam PackageFontStyle plain
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #B5B5B5
+skinparam NoteFontName "Barlow"
+skinparam NoteFontSize 11
+skinparam NoteFontColor #444444
+skinparam stereotypeABackgroundColor #FFFFFF
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #1A1A1A
+skinparam ActivityBorderThickness 1
+skinparam ActivityFontName "Barlow"
+skinparam ActivityFontSize 13
+skinparam ActivityDiamondBackgroundColor #F2F2F2
+skinparam ActivityDiamondBorderColor #1A1A1A
+skinparam ActivityDiamondFontName "Barlow"
+skinparam ActivityDiamondFontSize 12
+skinparam ActivityStartColor #1A1A1A
+skinparam ActivityEndColor #1A1A1A
+skinparam ActivityBarColor #1A1A1A
+skinparam ArrowFontName "JetBrains Mono"
+skinparam ArrowFontSize 10
+skinparam PartitionBorderColor #9A9A9A
+skinparam PartitionBorderThickness 1
+skinparam PartitionFontName "JetBrains Mono"
+skinparam PartitionFontSize 10
+
+start
+:Ouvrir une fenêtre 750 x 750 (raylib);
+:Fixer la vitesse à 12 images / seconde;
+:Créer la simulation
+(grid et tempGrid : 150 x 150 cellules);
+:Remplir grid au hasard
+(environ 20 % de cellules vivantes);
+
+while (Fenêtre fermée ?) is (non)
+  partition "Update()" {
+    repeat
+      :Compter les 8 voisines vivantes
+      (les bords se rejoignent : modulo);
+      if (Cellule vivante ?) then (oui)
+        if (2 ou 3 voisines ?) then (oui)
+          :tempGrid = vivante;
+        else (non)
+          :tempGrid = morte;
+        endif
+      else (non)
+        if (Exactement 3 voisines ?) then (oui)
+          :tempGrid = vivante;
+        else (non)
+          :tempGrid = morte;
+        endif
+      endif
+    repeat while (Reste-t-il des cellules ?) is (oui)
+    -> non;
+    :Recopier tempGrid dans grid;
+  }
+  partition "Dessin" {
+    :Effacer l'écran (fond gris foncé);
+    :Dessiner chaque cellule
+    (noir = vivante, gris clair = morte);
+  }
+endwhile (oui)
+:Fermer la fenêtre;
+stop
+@enduml

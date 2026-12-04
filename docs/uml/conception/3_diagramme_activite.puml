@@ -1,0 +1,97 @@
+@startuml diagramme_activite
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName "Barlow"
+skinparam defaultFontSize 13
+skinparam defaultFontColor #1A1A1A
+skinparam ArrowColor #3A3A3A
+skinparam ArrowThickness 1
+skinparam ArrowFontName "JetBrains Mono"
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #555555
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #1A1A1A
+skinparam ClassBorderThickness 1
+skinparam ClassHeaderBackgroundColor #FFFFFF
+skinparam ClassFontName "Barlow Condensed"
+skinparam ClassFontStyle bold
+skinparam ClassFontSize 15
+skinparam ClassAttributeFontName "JetBrains Mono"
+skinparam ClassAttributeFontSize 10
+skinparam ClassStereotypeFontName "JetBrains Mono"
+skinparam ClassStereotypeFontSize 9
+skinparam ClassStereotypeFontColor #777777
+skinparam PackageBorderColor #B5B5B5
+skinparam PackageBorderThickness 1
+skinparam PackageBackgroundColor #FAFAFA
+skinparam PackageFontName "JetBrains Mono"
+skinparam PackageFontSize 10
+skinparam PackageFontColor #777777
+skinparam PackageFontStyle plain
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #B5B5B5
+skinparam NoteFontName "Barlow"
+skinparam NoteFontSize 11
+skinparam NoteFontColor #444444
+skinparam stereotypeABackgroundColor #FFFFFF
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #1A1A1A
+skinparam ActivityBorderThickness 1
+skinparam ActivityFontName "Barlow"
+skinparam ActivityFontSize 13
+skinparam ActivityDiamondBackgroundColor #F2F2F2
+skinparam ActivityDiamondBorderColor #1A1A1A
+skinparam ActivityDiamondFontName "Barlow"
+skinparam ActivityDiamondFontSize 12
+skinparam ActivityStartColor #1A1A1A
+skinparam ActivityEndColor #1A1A1A
+skinparam ActivityBarColor #1A1A1A
+skinparam ArrowFontName "JetBrains Mono"
+skinparam ArrowFontSize 10
+
+start
+:Lire les arguments;
+if (--test ?) then (oui)
+  :Lancer les tests unitaires
+  et afficher le bilan;
+  stop
+else (non)
+endif
+if (Fichier et mode donnés ?) then (non)
+  :Afficher l'utilisation;
+  stop
+else (oui)
+endif
+:Créer la règle de Conway et la simulation;
+:Lire le fichier de départ;
+if (Fichier correct ?) then (non)
+  :Afficher l'erreur;
+  stop
+else (oui)
+endif
+
+if (Mode ?) then (console)
+  :Créer le dossier <nom_du_fichier>_out;
+  repeat
+    :Calculer l'itération suivante (Update);
+    :Écrire la grille dans
+    <nom>_out/iteration_i.txt;
+  repeat while (Grille modifiée et i < n ?) is (oui)
+  -> non;
+else (gui)
+  :Ouvrir la fenêtre SFML;
+  repeat
+    :Traiter les événements
+    (fermeture, flèches Haut et Bas);
+    if (Délai écoulé et grille pas stable ?) then (oui)
+      :Calculer l'itération suivante (Update);
+    else (non)
+    endif
+    :Dessiner la grille;
+  repeat while (Fenêtre ouverte ?) is (oui)
+  -> non;
+endif
+stop
+@enduml

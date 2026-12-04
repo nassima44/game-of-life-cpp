@@ -1,0 +1,115 @@
+@startuml prototype_sequence
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName "Barlow"
+skinparam defaultFontSize 13
+skinparam defaultFontColor #1A1A1A
+skinparam ArrowColor #3A3A3A
+skinparam ArrowThickness 1
+skinparam ArrowFontName "JetBrains Mono"
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #555555
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #1A1A1A
+skinparam ClassBorderThickness 1
+skinparam ClassHeaderBackgroundColor #FFFFFF
+skinparam ClassFontName "Barlow Condensed"
+skinparam ClassFontStyle bold
+skinparam ClassFontSize 15
+skinparam ClassAttributeFontName "JetBrains Mono"
+skinparam ClassAttributeFontSize 10
+skinparam ClassStereotypeFontName "JetBrains Mono"
+skinparam ClassStereotypeFontSize 9
+skinparam ClassStereotypeFontColor #777777
+skinparam PackageBorderColor #B5B5B5
+skinparam PackageBorderThickness 1
+skinparam PackageBackgroundColor #FAFAFA
+skinparam PackageFontName "JetBrains Mono"
+skinparam PackageFontSize 10
+skinparam PackageFontColor #777777
+skinparam PackageFontStyle plain
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #B5B5B5
+skinparam NoteFontName "Barlow"
+skinparam NoteFontSize 11
+skinparam NoteFontColor #444444
+skinparam stereotypeABackgroundColor #FFFFFF
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #1A1A1A
+skinparam ParticipantFontName "Barlow Condensed"
+skinparam ParticipantFontStyle bold
+skinparam ParticipantFontSize 14
+skinparam ActorBorderColor #1A1A1A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorFontName "Barlow Condensed"
+skinparam ActorFontStyle bold
+skinparam ActorFontSize 14
+skinparam SequenceLifeLineBorderColor #9A9A9A
+skinparam SequenceGroupBorderColor #9A9A9A
+skinparam SequenceGroupBorderThickness 1
+skinparam SequenceGroupHeaderFontName "JetBrains Mono"
+skinparam SequenceGroupHeaderFontSize 10
+skinparam SequenceGroupFontName "JetBrains Mono"
+skinparam SequenceGroupFontSize 10
+skinparam SequenceGroupBackgroundColor #F2F2F2
+skinparam SequenceMessageAlignment left
+skinparam SequenceArrowThickness 1
+skinparam ArrowFontName "JetBrains Mono"
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #1A1A1A
+skinparam SequenceBoxBorderColor #B5B5B5
+hide footbox
+autonumber "<font:JetBrains Mono><b>00"
+
+participant "main()" as M
+participant "raylib" as R
+participant "simulation:Simulation" as S
+participant "grid:Grid" as G
+participant "tempGrid:Grid" as T
+
+M -> R : InitWindow(750, 750, "Game of life")
+M -> R : SetTargetFPS(12)
+create S
+M -->> S : «create» Simulation(750, 750, 5)
+create G
+S -->> G : «create» Grid(750, 750, 5)
+create T
+S -->> T : «create» Grid(750, 750, 5)
+S -> G : FillRandom()
+loop pour chaque cellule
+  G -> R : GetRandomValue(0, 4)
+end
+
+loop tant que WindowShouldClose() == false
+  M -> R : WindowShouldClose()
+  M -> S : Update()
+  loop pour chaque cellule (row, column)
+    S -> S : CountLiveNeighbours(row, column)
+    loop pour chacun des 8 décalages
+      S -> G : GetValue(voisine)
+      G -->> S : 0 ou 1
+    end
+    S -> G : GetValue(row, column)
+    G -->> S : cellValue
+    alt cellValue == 1 (vivante)
+      S -> T : SetValue(row, column, 1 si 2 ou 3 voisines, sinon 0)
+    else cellValue == 0 (morte)
+      S -> T : SetValue(row, column, 1 si 3 voisines, sinon 0)
+    end
+  end
+  S -> G : grid = tempGrid (recopie complète)
+
+  M -> R : BeginDrawing()
+  M -> R : ClearBackground(GREY)
+  M -> S : Draw()
+  S -> G : Draw()
+  loop pour chaque cellule
+    G -> R : DrawRectangle(x, y, 4, 4, noir ou gris)
+  end
+  M -> R : EndDrawing()
+end
+
+M -> R : CloseWindow()
+@enduml
